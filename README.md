@@ -1,4 +1,4 @@
-# hex-hensel-mathlib
+# hex-hensel-theory
 
 Part of [`hex`](https://github.com/kim-em/hex-dev), a computer algebra
 library for Lean 4. The aim is fast executable code, fully verified, built
@@ -15,13 +15,13 @@ surface consumed by certified integer factorization.
 
 ```toml
 [[require]]
-name = "hex-hensel-mathlib"
-git = "https://github.com/leanprover/hex-hensel-mathlib.git"
+name = "hex-hensel-theory"
+git = "https://github.com/leanprover/hex-hensel-theory.git"
 rev = "main"
 ```
 
 ```lean
-import HexHenselMathlib
+import HexHenselTheory
 ```
 
 # Functionality
@@ -32,7 +32,7 @@ schedule, coprimality preservation, and uniqueness at the lifted modulus.
 # Verification
 
 Use `hex-hensel` alone for computation. See the
-[SPEC](SPEC/hex-hensel-mathlib.md) for the executable-to-Mathlib correspondence
+[SPEC](SPEC/hex-hensel-theory.md) for the executable-to-Mathlib correspondence
 and the precise lifting hypotheses.
 
 # Contributing

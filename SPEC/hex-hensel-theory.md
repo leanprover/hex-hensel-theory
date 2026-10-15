@@ -1,4 +1,4 @@
-# hex-hensel-mathlib (depends on hex-hensel + hex-poly-mathlib + Mathlib)
+# hex-hensel-theory (depends on hex-hensel + hex-poly-theory + Mathlib)
 
 Proves correctness of Hensel lifting algorithms and the uniqueness
 theorem for coprime polynomial factorization lifting.
@@ -63,7 +63,7 @@ theorem hensel_unique (f g h g' h' : Polynomial ℤ) (p : ℕ) (k : ℕ)
 
 Note: `coprime_mod_p_lifts` is NOT needed for the induction step
 (the divisibility argument uses coprimality mod `p`, not mod `p^n`).
-It is needed separately by hex-berlekamp-zassenhaus-mathlib for
+It is needed separately by hex-berlekamp-zassenhaus-theory for
 lifting Bezout coefficients.
 
 **Mathlib infrastructure used:**

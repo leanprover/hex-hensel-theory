@@ -6,13 +6,13 @@ Authors: Kim Morrison
 
 module
 
-public import HexHenselMathlib.CoprimeLift
-public import HexHenselMathlib.HenselLemmas
+public import HexHenselTheory.CoprimeLift
+public import HexHenselTheory.HenselLemmas
 
 public section
 
 /-!
-The `HexHenselMathlib` library transfers the executable `HexHensel` surface to
+The `HexHenselTheory` library transfers the executable `HexHensel` surface to
 Mathlib's `Polynomial ℤ` API.
 
 It provides coprimality-lifting results together with Hensel correctness and

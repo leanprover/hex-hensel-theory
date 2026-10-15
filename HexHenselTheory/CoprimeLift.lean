@@ -29,7 +29,7 @@ and uniqueness proofs need: coefficientwise divisibility transport through
 `1 + p * u`, and the coprimality-lifting theorem surface itself.
 -/
 
-namespace HexHenselMathlib
+namespace HexHenselTheory
 
 open Polynomial
 
@@ -170,7 +170,7 @@ If `a * h + b * g = 0` in `R[X]` for a commutative domain `R`, where
 forces both `a = 0` and `b = 0`.
 
 This is the load-bearing analytic step for the binary-Hensel uniqueness
-theorem `hensel_unique` (`HexHenselMathlib/Correctness.lean`): after
+theorem `hensel_unique` (`HexHenselTheory/Correctness.lean`): after
 reducing the integer-polynomial difference equation modulo `p`, the
 problem becomes a coprime cancellation in `Polynomial (ZMod p)`, with
 the strict degree bound following from the monicity of both `g` and `g'`
@@ -192,4 +192,4 @@ theorem isCoprime_cancel_of_natDegree_lt
 
 end
 
-end HexHenselMathlib
+end HexHenselTheory

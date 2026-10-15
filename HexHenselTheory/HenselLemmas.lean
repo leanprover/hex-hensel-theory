@@ -6,8 +6,8 @@ Authors: Kim Morrison
 
 module
 
-public import HexHenselMathlib.CoprimeLift
-public import HexPolyMathlib.PolynomialEquivalence
+public import HexHenselTheory.CoprimeLift
+public import HexPolyTheory.PolynomialEquivalence
 public import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 public import Mathlib.Algebra.Field.ZMod
 
@@ -17,10 +17,10 @@ public section
 Correctness and uniqueness lemmas for executable Hensel lifting.
 
 The statements in this module transfer the `Hex.ZPoly` Hensel API through
-`HexPolyMathlib.toPolynomial`, while keeping all new content proof-only.
+`HexPolyTheory.toPolynomial`, while keeping all new content proof-only.
 -/
 
-namespace HexHenselMathlib
+namespace HexHenselTheory
 
 open Polynomial
 
@@ -34,13 +34,13 @@ theorem zpoly_congr_toPolynomial_map_eq
     (f g : Hex.ZPoly) (m : Nat)
     (hcongr : Hex.ZPoly.congr f g m) :
     let φ := Int.castRingHom (ZMod m)
-    (HexPolyMathlib.toPolynomial f).map φ =
-      (HexPolyMathlib.toPolynomial g).map φ := by
+    (HexPolyTheory.toPolynomial f).map φ =
+      (HexPolyTheory.toPolynomial g).map φ := by
   apply Polynomial.ext
   intro n
   rw [coeff_map_intCastRingHom_eq_iff_dvd_sub,
-      HexPolyMathlib.coeff_toPolynomial,
-      HexPolyMathlib.coeff_toPolynomial]
+      HexPolyTheory.coeff_toPolynomial,
+      HexPolyTheory.coeff_toPolynomial]
   exact Int.dvd_of_emod_eq_zero (hcongr n)
 
 /-- The iterative executable lift gives a factorization of `f` over Mathlib polynomials modulo `p^k`. -/
@@ -58,9 +58,9 @@ theorem hensel_correct
     (hgdeg : 0 < g.natDegree) :
     let r := Hex.ZPoly.henselLift p k f g h s t
     let φ := Int.castRingHom (ZMod (p ^ k))
-    (HexPolyMathlib.toPolynomial r.g).map φ *
-        (HexPolyMathlib.toPolynomial r.h).map φ =
-      (HexPolyMathlib.toPolynomial f).map φ := by
+    (HexPolyTheory.toPolynomial r.g).map φ *
+        (HexPolyTheory.toPolynomial r.h).map φ =
+      (HexPolyTheory.toPolynomial f).map φ := by
   let r := Hex.ZPoly.henselLift p k f g h s t
   let φ := Int.castRingHom (ZMod (p ^ k))
   have hcongr :
@@ -68,7 +68,7 @@ theorem hensel_correct
     simpa [r] using
       Hex.ZPoly.henselLift_congr_of_base p k f g h s t hk hp hprod hbez hmonic hgdeg
   have hmap := zpoly_congr_toPolynomial_map_eq (r.g * r.h) f (p ^ k) hcongr
-  simpa [r, φ, HexPolyMathlib.toPolynomial_mul, Polynomial.map_mul] using hmap
+  simpa [r, φ, HexPolyTheory.toPolynomial_mul, Polynomial.map_mul] using hmap
 
 /-- The iterative executable lift extends the input factorization modulo `p`. -/
 theorem hensel_extends
@@ -83,10 +83,10 @@ theorem hensel_extends
     (_hmonic : Hex.DensePoly.Monic g) :
     let r := Hex.ZPoly.henselLift p k f g h s t
     let φ := Int.castRingHom (ZMod p)
-    (HexPolyMathlib.toPolynomial r.g).map φ =
-        (HexPolyMathlib.toPolynomial g).map φ ∧
-      (HexPolyMathlib.toPolynomial r.h).map φ =
-        (HexPolyMathlib.toPolynomial h).map φ := by
+    (HexPolyTheory.toPolynomial r.g).map φ =
+        (HexPolyTheory.toPolynomial g).map φ ∧
+      (HexPolyTheory.toPolynomial r.h).map φ =
+        (HexPolyTheory.toPolynomial h).map φ := by
   refine ⟨?_, ?_⟩
   · exact zpoly_congr_toPolynomial_map_eq
       (Hex.ZPoly.henselLift p k f g h s t).g g p
@@ -109,14 +109,14 @@ theorem hensel_degree
     (hmonic : Hex.DensePoly.Monic g)
     (hgdeg : 0 < g.natDegree) :
     let r := Hex.ZPoly.henselLift p k f g h s t
-    (HexPolyMathlib.toPolynomial r.g).natDegree =
-      (HexPolyMathlib.toPolynomial g).natDegree := by
+    (HexPolyTheory.toPolynomial r.g).natDegree =
+      (HexPolyTheory.toPolynomial g).natDegree := by
   let r := Hex.ZPoly.henselLift p k f g h s t
   have hdegree :
       r.g.degree? = g.degree? := by
     simpa [r] using
       Hex.ZPoly.henselLift_degree?_of_base p k f g h s t hk hp hprod hbez hmonic hgdeg
-  simp only [r, HexPolyMathlib.natDegree_toPolynomial,
+  simp only [r, HexPolyTheory.natDegree_toPolynomial,
     Hex.DensePoly.natDegree_eq_degree?_getD, hdegree]
 
 /--
@@ -127,22 +127,22 @@ theorem zpoly_congr_of_toPolynomial_map_eq
     (f g : Hex.ZPoly) (m : Nat)
     (hmap :
       let φ := Int.castRingHom (ZMod m)
-      (HexPolyMathlib.toPolynomial f).map φ =
-        (HexPolyMathlib.toPolynomial g).map φ) :
+      (HexPolyTheory.toPolynomial f).map φ =
+        (HexPolyTheory.toPolynomial g).map φ) :
     Hex.ZPoly.congr f g m := by
   intro n
   have hcoeff := Polynomial.ext_iff.mp hmap n
   rw [coeff_map_intCastRingHom_eq_iff_dvd_sub,
-      HexPolyMathlib.coeff_toPolynomial,
-      HexPolyMathlib.coeff_toPolynomial] at hcoeff
+      HexPolyTheory.coeff_toPolynomial,
+      HexPolyTheory.coeff_toPolynomial] at hcoeff
   exact Int.emod_eq_zero_of_dvd hcoeff
 
 /-- The executable monic predicate transfers to Mathlib's polynomial monic predicate. -/
 theorem toPolynomial_monic_of_dense_monic
     (f : Hex.ZPoly) (hmonic : Hex.DensePoly.Monic f) :
-    (HexPolyMathlib.toPolynomial f).Monic := by
-  show (HexPolyMathlib.toPolynomial f).leadingCoeff = 1
-  rw [HexPolyMathlib.leadingCoeff_toPolynomial]
+    (HexPolyTheory.toPolynomial f).Monic := by
+  show (HexPolyTheory.toPolynomial f).leadingCoeff = 1
+  rw [HexPolyTheory.leadingCoeff_toPolynomial]
   exact hmonic
 
 /--
@@ -155,16 +155,16 @@ private theorem isCoprime_of_zpoly_bezout
     (hbez : Hex.ZPoly.congr (s * g + t * h) 1 p) :
     let φ := Int.castRingHom (ZMod p)
     IsCoprime
-      ((HexPolyMathlib.toPolynomial g).map φ)
-      ((HexPolyMathlib.toPolynomial h).map φ) := by
+      ((HexPolyTheory.toPolynomial g).map φ)
+      ((HexPolyTheory.toPolynomial h).map φ) := by
   intro φ
-  refine ⟨(HexPolyMathlib.toPolynomial s).map φ,
-    (HexPolyMathlib.toPolynomial t).map φ, ?_⟩
+  refine ⟨(HexPolyTheory.toPolynomial s).map φ,
+    (HexPolyTheory.toPolynomial t).map φ, ?_⟩
   have hmap := zpoly_congr_toPolynomial_map_eq (s * g + t * h) 1 p hbez
-  have hone : HexPolyMathlib.toPolynomial (1 : Hex.ZPoly) = 1 := by
-    change HexPolyMathlib.toPolynomial (Hex.DensePoly.C (1 : Int)) = 1
+  have hone : HexPolyTheory.toPolynomial (1 : Hex.ZPoly) = 1 := by
+    change HexPolyTheory.toPolynomial (Hex.DensePoly.C (1 : Int)) = 1
     simp
-  simpa [HexPolyMathlib.toPolynomial_add, HexPolyMathlib.toPolynomial_mul,
+  simpa [HexPolyTheory.toPolynomial_add, HexPolyTheory.toPolynomial_mul,
     Polynomial.map_add, Polynomial.map_mul, Polynomial.map_one, hone] using hmap
 
 /--
@@ -207,9 +207,9 @@ theorem quadraticHenselStep_factor_correct
     (hmonic : Hex.DensePoly.Monic g) :
     let r := Hex.ZPoly.quadraticHenselStep m f g h s t
     let φ := Int.castRingHom (ZMod (m * m))
-    (HexPolyMathlib.toPolynomial r.g).map φ *
-        (HexPolyMathlib.toPolynomial r.h).map φ =
-      (HexPolyMathlib.toPolynomial f).map φ := by
+    (HexPolyTheory.toPolynomial r.g).map φ *
+        (HexPolyTheory.toPolynomial r.h).map φ =
+      (HexPolyTheory.toPolynomial f).map φ := by
   let r := Hex.ZPoly.quadraticHenselStep m f g h s t
   let φ := Int.castRingHom (ZMod (m * m))
   have hcongr :
@@ -217,7 +217,7 @@ theorem quadraticHenselStep_factor_correct
     simpa [r] using
       Hex.ZPoly.quadraticHenselStep_factor_spec m f g h s t hm hprod hbez hmonic
   have hmap := zpoly_congr_toPolynomial_map_eq (r.g * r.h) f (m * m) hcongr
-  simpa [r, φ, HexPolyMathlib.toPolynomial_mul, Polynomial.map_mul] using hmap
+  simpa [r, φ, HexPolyTheory.toPolynomial_mul, Polynomial.map_mul] using hmap
 
 /--
 The quadratic executable step updates Bezout witnesses modulo `m*m`.
@@ -231,10 +231,10 @@ theorem quadraticHenselStep_bezout_correct
     (hmonic : Hex.DensePoly.Monic g) :
     let r := Hex.ZPoly.quadraticHenselStep m f g h s t
     let φ := Int.castRingHom (ZMod (m * m))
-    (HexPolyMathlib.toPolynomial r.s).map φ *
-        (HexPolyMathlib.toPolynomial r.g).map φ +
-      (HexPolyMathlib.toPolynomial r.t).map φ *
-        (HexPolyMathlib.toPolynomial r.h).map φ =
+    (HexPolyTheory.toPolynomial r.s).map φ *
+        (HexPolyTheory.toPolynomial r.g).map φ +
+      (HexPolyTheory.toPolynomial r.t).map φ *
+        (HexPolyTheory.toPolynomial r.h).map φ =
       (1 : Polynomial (ZMod (m * m))) := by
   let r := Hex.ZPoly.quadraticHenselStep m f g h s t
   let φ := Int.castRingHom (ZMod (m * m))
@@ -244,10 +244,10 @@ theorem quadraticHenselStep_bezout_correct
       simpa [r] using
         Hex.ZPoly.quadraticHenselStep_bezout_spec m f g h s t hm1 hprod hbez hmonic
     have hmap := zpoly_congr_toPolynomial_map_eq (r.s * r.g + r.t * r.h) 1 (m * m) hcongr
-    have hone : HexPolyMathlib.toPolynomial (1 : Hex.ZPoly) = 1 := by
-      change HexPolyMathlib.toPolynomial (Hex.DensePoly.C (1 : Int)) = 1
+    have hone : HexPolyTheory.toPolynomial (1 : Hex.ZPoly) = 1 := by
+      change HexPolyTheory.toPolynomial (Hex.DensePoly.C (1 : Int)) = 1
       simp
-    simpa [r, φ, HexPolyMathlib.toPolynomial_mul, HexPolyMathlib.toPolynomial_add,
+    simpa [r, φ, HexPolyTheory.toPolynomial_mul, HexPolyTheory.toPolynomial_add,
       Polynomial.map_mul, Polynomial.map_add, Polynomial.map_one, hone] using hmap
   · have hm_eq : m = 1 := by omega
     subst m
@@ -266,7 +266,7 @@ theorem quadraticHenselStep_monic
     (hm : 1 < m)
     (hmonic : Hex.DensePoly.Monic g) :
     let r := Hex.ZPoly.quadraticHenselStep m f g h s t
-    (HexPolyMathlib.toPolynomial r.g).Monic :=
+    (HexPolyTheory.toPolynomial r.g).Monic :=
   toPolynomial_monic_of_dense_monic _
     (Hex.ZPoly.quadraticHenselStep_monic m f g h s t hm hmonic)
 
@@ -465,34 +465,34 @@ theorem quadraticHenselStep_unique_mod_pow_two_mul
     (hmonic : Hex.DensePoly.Monic g)
     (hg' : g'.Monic)
     (hdeg :
-      (HexPolyMathlib.toPolynomial
+      (HexPolyTheory.toPolynomial
         (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g).natDegree =
         g'.natDegree)
     (hprod' :
       let φ := Int.castRingHom (ZMod (p ^ (2 * k)))
       (g'.map φ) * (h'.map φ) =
-        (HexPolyMathlib.toPolynomial f).map φ)
+        (HexPolyTheory.toPolynomial f).map φ)
     (hg1 :
       let φ := Int.castRingHom (ZMod p)
-      (HexPolyMathlib.toPolynomial
+      (HexPolyTheory.toPolynomial
         (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g).map φ =
         g'.map φ)
     (hh1 :
       let φ := Int.castRingHom (ZMod p)
-      (HexPolyMathlib.toPolynomial
+      (HexPolyTheory.toPolynomial
         (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).h).map φ =
         h'.map φ)
     (hcop :
       let φ := Int.castRingHom (ZMod p)
       IsCoprime
-        ((HexPolyMathlib.toPolynomial
+        ((HexPolyTheory.toPolynomial
           (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g).map φ)
-        ((HexPolyMathlib.toPolynomial
+        ((HexPolyTheory.toPolynomial
           (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).h).map φ)) :
     let r := Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t
     let φ := Int.castRingHom (ZMod (p ^ (2 * k)))
-    (HexPolyMathlib.toPolynomial r.g).map φ = g'.map φ ∧
-      (HexPolyMathlib.toPolynomial r.h).map φ = h'.map φ := by
+    (HexPolyTheory.toPolynomial r.g).map φ = g'.map φ ∧
+      (HexPolyTheory.toPolynomial r.h).map φ = h'.map φ := by
   -- The quadratic step doubles precision from its modulus `m = p^k` to
   -- `m * m = p^(2*k)`, so this is a specialisation of `hensel_unique` at level
   -- `2 * k`. The substrate hypotheses pass through directly; monicity comes from
@@ -502,25 +502,25 @@ theorem quadraticHenselStep_unique_mod_pow_two_mul
   have hm_pos : 0 < p ^ k := pow_pos hprime.pos k
   have hpk_gt1 : 1 < p ^ k := Nat.one_lt_pow hk.ne' hprime.one_lt
   have hg_monic :
-      (HexPolyMathlib.toPolynomial
+      (HexPolyTheory.toPolynomial
         (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g).Monic :=
     quadraticHenselStep_monic (p ^ k) f g h s t hpk_gt1 hmonic
   have hmm : p ^ k * p ^ k = p ^ (2 * k) := by rw [two_mul, pow_add]
   have hprod_2k :
       let φ := Int.castRingHom (ZMod (p ^ (2 * k)))
-      (HexPolyMathlib.toPolynomial
+      (HexPolyTheory.toPolynomial
             (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g).map φ *
-          (HexPolyMathlib.toPolynomial
+          (HexPolyTheory.toPolynomial
             (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).h).map φ =
-        (HexPolyMathlib.toPolynomial f).map φ := by
+        (HexPolyTheory.toPolynomial f).map φ := by
     have hfc :=
       quadraticHenselStep_factor_correct (p ^ k) f g h s t hm_pos hprod hbez hmonic
     simp only at hfc ⊢
     exact hmm ▸ hfc
   exact hensel_unique
-    (HexPolyMathlib.toPolynomial f)
-    (HexPolyMathlib.toPolynomial (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g)
-    (HexPolyMathlib.toPolynomial (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).h)
+    (HexPolyTheory.toPolynomial f)
+    (HexPolyTheory.toPolynomial (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).g)
+    (HexPolyTheory.toPolynomial (Hex.ZPoly.quadraticHenselStep (p ^ k) f g h s t).h)
     g' h' p (2 * k) (by omega) hg_monic hg' hdeg hprod_2k hprod' hg1 hh1 hcop
 
 section BalancedBridgeHelpers
@@ -1102,9 +1102,9 @@ private theorem output_map_eq_linear (p k : Nat) [Fact (Nat.Prime p)]
     (hout_prod : ZPoly.congr (Array.polyProduct out.toArray) f (p ^ k))
     (hinv : ZPoly.MultifactorLiftInvariant p k f factors) :
     (ZPoly.multifactorLiftList p k f factors).toList.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) =
+        (fun g => (HexPolyTheory.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) =
       out.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) := by
+        (fun g => (HexPolyTheory.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) := by
   induction factors generalizing f out with
   | nil =>
       have hout_nil : out = [] := List.length_eq_zero_iff.mp (by simpa using hlen)
@@ -1196,18 +1196,18 @@ private theorem output_map_eq_linear (p k : Nat) [Fact (Nat.Prime p)]
                 have := hout_prod
                 rwa [ZPoly.polyProduct_cons_toArray] at this
               -- Mathlib-side inputs to `hensel_unique`.
-              have hg : (HexPolyMathlib.toPolynomial linearLifted.g).Monic :=
+              have hg : (HexPolyTheory.toPolynomial linearLifted.g).Monic :=
                 toPolynomial_monic_of_dense_monic _ hlin_g_monic
-              have hg' : (HexPolyMathlib.toPolynomial G).Monic :=
+              have hg' : (HexPolyTheory.toPolynomial G).Monic :=
                 toPolynomial_monic_of_dense_monic _ hGmonic
               have hg1 :
-                  (HexPolyMathlib.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod p)) =
-                    (HexPolyMathlib.toPolynomial G).map (Int.castRingHom (ZMod p)) :=
+                  (HexPolyTheory.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod p)) =
+                    (HexPolyTheory.toPolynomial G).map (Int.castRingHom (ZMod p)) :=
                 zpoly_congr_toPolynomial_map_eq _ _ p
                   (ZPoly.congr_trans _ _ _ p hlin_g_base (ZPoly.congr_symm _ _ _ hGbase))
               have hh1 :
-                  (HexPolyMathlib.toPolynomial linearLifted.h).map (Int.castRingHom (ZMod p)) =
-                    (HexPolyMathlib.toPolynomial (Array.polyProduct r.toArray)).map
+                  (HexPolyTheory.toPolynomial linearLifted.h).map (Int.castRingHom (ZMod p)) =
+                    (HexPolyTheory.toPolynomial (Array.polyProduct r.toArray)).map
                       (Int.castRingHom (ZMod p)) := by
                 have hpr : ZPoly.congr (Array.polyProduct r.toArray) splitProduct p := by
                   have := congr_polyProduct_of_pointwise p r (h :: tail) hlen' hr_base
@@ -1215,45 +1215,45 @@ private theorem output_map_eq_linear (p k : Nat) [Fact (Nat.Prime p)]
                 exact zpoly_congr_toPolynomial_map_eq _ _ p
                   (ZPoly.congr_trans _ _ _ p hlin_h_base (ZPoly.congr_symm _ _ _ hpr))
               have hdeg :
-                  (HexPolyMathlib.toPolynomial linearLifted.g).natDegree =
-                    (HexPolyMathlib.toPolynomial G).natDegree :=
+                  (HexPolyTheory.toPolynomial linearLifted.g).natDegree =
+                    (HexPolyTheory.toPolynomial G).natDegree :=
                 natDegree_eq_of_monic_map_eq p hg hg' hg1
               have hprod :
-                  (HexPolyMathlib.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod (p ^ k))) *
-                      (HexPolyMathlib.toPolynomial linearLifted.h).map
+                  (HexPolyTheory.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod (p ^ k))) *
+                      (HexPolyTheory.toPolynomial linearLifted.h).map
                         (Int.castRingHom (ZMod (p ^ k))) =
-                    (HexPolyMathlib.toPolynomial f).map (Int.castRingHom (ZMod (p ^ k))) := by
+                    (HexPolyTheory.toPolynomial f).map (Int.castRingHom (ZMod (p ^ k))) := by
                 have hmap := zpoly_congr_toPolynomial_map_eq
                   (linearLifted.g * linearLifted.h) f (p ^ k) hlin_prod
-                simpa [HexPolyMathlib.toPolynomial_mul, Polynomial.map_mul] using hmap
+                simpa [HexPolyTheory.toPolynomial_mul, Polynomial.map_mul] using hmap
               have hprod' :
-                  (HexPolyMathlib.toPolynomial G).map (Int.castRingHom (ZMod (p ^ k))) *
-                      (HexPolyMathlib.toPolynomial (Array.polyProduct r.toArray)).map
+                  (HexPolyTheory.toPolynomial G).map (Int.castRingHom (ZMod (p ^ k))) *
+                      (HexPolyTheory.toPolynomial (Array.polyProduct r.toArray)).map
                         (Int.castRingHom (ZMod (p ^ k))) =
-                    (HexPolyMathlib.toPolynomial f).map (Int.castRingHom (ZMod (p ^ k))) := by
+                    (HexPolyTheory.toPolynomial f).map (Int.castRingHom (ZMod (p ^ k))) := by
                 have hmap := zpoly_congr_toPolynomial_map_eq
                   (G * Array.polyProduct r.toArray) f (p ^ k) hprodGr
-                simpa [HexPolyMathlib.toPolynomial_mul, Polynomial.map_mul] using hmap
+                simpa [HexPolyTheory.toPolynomial_mul, Polynomial.map_mul] using hmap
               have hcop :
                   IsCoprime
-                    ((HexPolyMathlib.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod p)))
-                    ((HexPolyMathlib.toPolynomial linearLifted.h).map (Int.castRingHom (ZMod p))) := by
+                    ((HexPolyTheory.toPolynomial linearLifted.g).map (Int.castRingHom (ZMod p)))
+                    ((HexPolyTheory.toPolynomial linearLifted.h).map (Int.castRingHom (ZMod p))) := by
                 have hbase := isCoprime_of_zpoly_bezout p g splitProduct s t hbez
-                have hgp : (HexPolyMathlib.toPolynomial linearLifted.g).map
+                have hgp : (HexPolyTheory.toPolynomial linearLifted.g).map
                     (Int.castRingHom (ZMod p)) =
-                    (HexPolyMathlib.toPolynomial g).map (Int.castRingHom (ZMod p)) :=
+                    (HexPolyTheory.toPolynomial g).map (Int.castRingHom (ZMod p)) :=
                   zpoly_congr_toPolynomial_map_eq _ _ p hlin_g_base
-                have hhp : (HexPolyMathlib.toPolynomial linearLifted.h).map
+                have hhp : (HexPolyTheory.toPolynomial linearLifted.h).map
                     (Int.castRingHom (ZMod p)) =
-                    (HexPolyMathlib.toPolynomial splitProduct).map (Int.castRingHom (ZMod p)) :=
+                    (HexPolyTheory.toPolynomial splitProduct).map (Int.castRingHom (ZMod p)) :=
                   zpoly_congr_toPolynomial_map_eq _ _ p hlin_h_base
                 rw [hgp, hhp]; exact hbase
               obtain ⟨hgeq, hheq⟩ := hensel_unique
-                (HexPolyMathlib.toPolynomial f)
-                (HexPolyMathlib.toPolynomial linearLifted.g)
-                (HexPolyMathlib.toPolynomial linearLifted.h)
-                (HexPolyMathlib.toPolynomial G)
-                (HexPolyMathlib.toPolynomial (Array.polyProduct r.toArray))
+                (HexPolyTheory.toPolynomial f)
+                (HexPolyTheory.toPolynomial linearLifted.g)
+                (HexPolyTheory.toPolynomial linearLifted.h)
+                (HexPolyTheory.toPolynomial G)
+                (HexPolyTheory.toPolynomial (Array.polyProduct r.toArray))
                 p k (by omega) hg hg' hdeg hprod hprod' hg1 hh1 hcop
               -- Recurse on the lifted complement with target `linearLifted.h`, output `r`.
               have hr_prod : ZPoly.congr (Array.polyProduct r.toArray) linearLifted.h (p ^ k) :=
@@ -1325,9 +1325,9 @@ private theorem multifactorLiftList_map_eq_quadratic
     (htarget : Hex.ZPoly.congr f f' (p ^ k))
     (hinv : Hex.ZPoly.MultifactorLiftInvariant p k f factors) :
     (Hex.ZPoly.multifactorLiftList p k f factors).toList.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) =
+        (fun g => (HexPolyTheory.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) =
       (Hex.ZPoly.multifactorLiftQuadraticList p k f' factors).toList.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) := by
+        (fun g => (HexPolyTheory.toPolynomial g).map (Int.castRingHom (ZMod (p ^ k)))) := by
   have htarget_p : Hex.ZPoly.congr f f' p := by
     have h := Hex.ZPoly.congr_pow_of_le p 1 k f f' hk htarget
     simpa [Nat.pow_one] using h
@@ -1404,13 +1404,13 @@ theorem multifactorLift_eq_multifactorLiftQuadratic
     (hinv : Hex.ZPoly.MultifactorLiftInvariant p k f factors.toList) :
     let φ := Int.castRingHom (ZMod (p ^ k))
     (Hex.ZPoly.multifactorLift p k f factors).toList.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map φ) =
+        (fun g => (HexPolyTheory.toPolynomial g).map φ) =
       (Hex.ZPoly.multifactorLiftQuadratic p k f factors).toList.map
-        (fun g => (HexPolyMathlib.toPolynomial g).map φ) := by
+        (fun g => (HexPolyTheory.toPolynomial g).map φ) := by
   intro _φ
   exact multifactorLiftList_map_eq_quadratic p k f f factors.toList hk hp hmonic
     (Hex.ZPoly.congr_refl f (p ^ k)) hinv
 
 end
 
-end HexHenselMathlib
+end HexHenselTheory
